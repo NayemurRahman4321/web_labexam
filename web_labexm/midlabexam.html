@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Event Registration</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f0f0;
+            margin: 30px;
+        }
+
+        .box {
+            width: 480px;
+            margin: auto;
+            background: #fff;
+            padding: 25px;
+            border: 1px solid #ccc;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 15px;
+            display: block;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            width: 100%;
+            padding: 9px;
+            margin-top: 5px;
+            border: 1px solid #999;
+        }
+
+        .err {
+            color: red;
+            font-size: 13px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            border: none;
+            background: #1565c0;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0d47a1;
+        }
+
+        #stats {
+            width: 480px;
+            margin: 20px auto;
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #bbb;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<h2 style="text-align:center;">Event Registration Form</h2>
+
+<div class="box">
+
+    <label>Full Name</label>
+    <input type="text" id="name">
+    <div class="err" id="nameErr"></div>
+
+    <label>Professional Email</label>
+    <input type="email" id="email">
+    <div class="err" id="emailErr"></div>
+
+    <label>Company / Institution (Optional)</label>
+    <input type="text" id="company">
+    <div class="err" id="companyErr"></div>
+
+    <label>Attendance Type</label>
+    <input type="radio" name="att" value="Virtual"> Virtual
+    <input type="radio" name="att" value="In-Person"> In-Person
+    <div class="err" id="attErr"></div>
+
+    <button onclick="registerNow()">Register</button>
+</div>
+
+<button id="toggleBtn" onclick="toggleStats()" style="width:480px; display:block; margin:20px auto;">
+    Show Event Analytics
+</button>
+
+<div id="stats">
+    <h3>Event Analytics</h3>
+    <p><b>Total Registrants:</b> <span id="total">0</span></p>
+    <p><b>Virtual:</b> <span id="virt">0</span></p>
+    <p><b>In-Person:</b> <span id="inper">0</span></p>
+</div>
+
+<script>
+    let data = [];
+
+    function registerNow() {
+        let name = document.getElementById("name").value.trim();
+        let email = document.getElementById("email").value.trim();
+        let company = document.getElementById("company").value.trim();
+        let att = document.querySelector('input[name="att"]:checked');
+
+        let ok = true;
+
+        if (name.length < 6 || name.length > 100) {
+            document.getElementById("nameErr").innerText = "Name must be 6–100 characters.";
+            ok = false;
+        } else document.getElementById("nameErr").innerText = "";
+
+        if (!/\S+@\S+\.\S+/.test(email)) {
+            document.getElementById("emailErr").innerText = "Enter a valid professional email.";
+            ok = false;
+        } else document.getElementById("emailErr").innerText = "";
+
+        if (company.length > 100) {
+            document.getElementById("companyErr").innerText = "Company name too long.";
+            ok = false;
+        } else document.getElementById("companyErr").innerText = "";
+
+        if (!att) {
+            document.getElementById("attErr").innerText = "Select an attendance type.";
+            ok = false;
+        } else document.getElementById("attErr").innerText = "";
+
+        if (!ok) return;
+
+        data.push({
+            name: name,
+            email: email,
+            company: company,
+            attendance: att.value
+        });
+
+        alert("Registration complete!");
+        updateStats();
+    }
+
+    function updateStats() {
+        document.getElementById("total").innerText = data.length;
+        document.getElementById("virt").innerText = data.filter(x => x.attendance === "Virtual").length;
+        document.getElementById("inper").innerText = data.filter(x => x.attendance === "In-Person").length;
+    }
+
+    function toggleStats() {
+        let panel = document.getElementById("stats");
+        let btn = document.getElementById("toggleBtn");
+
+        if (panel.style.display === "none") {
+            panel.style.display = "block";
+            btn.innerText = "Hide Event Analytics";
+        } else {
+            panel.style.display = "none";
+            btn.innerText = "Show Event Analytics";
+        }
+    }
+</script>
+
+</body>
+</html>
